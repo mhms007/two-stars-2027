@@ -338,36 +338,79 @@
     swarm.forEach((p, i) => { p.tx = points[i].x; p.ty = points[i].y; });
   }
 
+  // the two stars circle one shared centre and spiral inward while you hold
+  const trailA = [], trailB = [];
+  const TRAIL = coarse ? 16 : 24;
   function drawCouple(now) {
     const e = easeIO(progress);
-    const far = Math.min(W * .34, 260, stageH * 1.1), d = far * (1 - e * .96), cy = centerY();
-    const pos = k => ({ x: W / 2 + Math.cos(angle + k) * d, y: cy + Math.sin(angle + k) * d * .38 });
+    // a wide screen gets a wide, tilted orbit; a tall phone gets a near-round one,
+    // so the stars clearly go round instead of sliding in from the sides
+    const ry = stageH * .33;                                     // room above the Hold button
+    let far = Math.min(W * .34, 260);
+    far = Math.min(far, H > W ? ry / .8 : ry / .42);             // portrait: nearly round; wide: tilted
+    const tilt = Math.max(.4, Math.min(.9, ry / far));
+    const d = far * (1 - e * .96), cy = centerY();
+    const sc = Math.max(.6, Math.min(1, far / 200));            // glow size follows orbit size
+    const pos = k => {
+      const a = angle + k;
+      return { x: W / 2 + Math.cos(a) * d, y: cy + Math.sin(a) * d * tilt, z: Math.sin(a) };
+    };
     const A = pos(Math.PI), B = pos(0);
 
+    // faint orbit ring, shrinking with the stars
     ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = (.14 + progress * .2) * heroFade;
+    ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1;
+    ctx.setLineDash([2, 7]);
+    ctx.beginPath(); ctx.ellipse(W / 2, cy, Math.max(1, d), Math.max(1, d * tilt), 0, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // the thread between them, bowing gently as it turns
     const grad = ctx.createLinearGradient(A.x, A.y, B.x, B.y);
     grad.addColorStop(0, PAL.rose); grad.addColorStop(.5, PAL.gold); grad.addColorStop(1, PAL.teal);
+    const bend = (1 - progress) * d * .25, nx = -(B.y - A.y), ny = B.x - A.x, nl = Math.hypot(nx, ny) || 1;
     ctx.globalAlpha = (.22 + progress * .7) * heroFade;
     ctx.strokeStyle = grad; ctx.lineWidth = 1 + progress * 2.5;
     ctx.beginPath(); ctx.moveTo(A.x, A.y);
-    ctx.quadraticCurveTo(W / 2, cy + (1 - progress) * 90, B.x, B.y);
+    ctx.quadraticCurveTo(W / 2 + nx / nl * bend, cy + ny / nl * bend, B.x, B.y);
     ctx.stroke();
 
+    // comet trails show which way they are turning
+    const lastA = trailA[trailA.length - 1];
+    if (lastA && Math.hypot(lastA.x - A.x, lastA.y - A.y) > 80) { trailA.length = 0; trailB.length = 0; }
+    trailA.push({ x: A.x, y: A.y }); trailB.push({ x: B.x, y: B.y });
+    if (trailA.length > TRAIL) { trailA.shift(); trailB.shift(); }
     ctx.globalCompositeOperation = "lighter";
-    [[A, PAL.rose, state.a, 0], [B, PAL.teal, state.b, 1]].forEach(([p, c, , j]) => {
-      const pulse = 1 + Math.sin(now / 520 + j * Math.PI) * .07;
+    [[trailA, PAL.rose], [trailB, PAL.teal]].forEach(([t, c]) => {
+      t.forEach((p, i) => {
+        const f = i / t.length;
+        glow(p.x, p.y, (4 + f * 14) * sc, c, f * .55 * heroFade);
+      });
+    });
+
+    // the farther star is drawn first and a little smaller, for depth
+    const pair = [[A, PAL.rose, 0], [B, PAL.teal, 1]].sort((p, q) => p[0].z - q[0].z);
+    pair.forEach(([p, c, j]) => {
+      const depth = 1 + p.z * .12 * (1 - progress);
+      const pulse = (1 + Math.sin(now / 520 + j * Math.PI) * .07) * depth * sc;
       glow(p.x, p.y, (64 + progress * 56) * pulse, c, .85 * heroFade);
-      glow(p.x, p.y, 18 + progress * 8, "#ffffff", .9 * heroFade);
+      glow(p.x, p.y, (18 + progress * 8) * depth * sc + 4, "#ffffff", .9 * heroFade);
       for (let m = 0; m < 3; m++) {
         const a = now / (900 + m * 300) + m * 2.1 + j;
-        glow(p.x + Math.cos(a) * (30 + m * 12), p.y + Math.sin(a) * (14 + m * 6), 5, c, .7 * heroFade);
+        glow(p.x + Math.cos(a) * (30 + m * 12) * sc, p.y + Math.sin(a) * (14 + m * 6) * sc, 5, c, .7 * heroFade);
       }
     });
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = Math.max(0, 1 - progress * 1.4) * heroFade;
-    ctx.fillStyle = PAL.moon; ctx.font = "500 14px Figtree, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(state.a, A.x, A.y + 52);
-    ctx.fillText(state.b, B.x, B.y + 52);
+    ctx.fillStyle = PAL.moon; ctx.font = `500 ${coarse ? 12 : 14}px Figtree, sans-serif`; ctx.textAlign = "center";
+    // names sit below a star in the upper half and above it in the lower half,
+    // so they never run into the headline or the Hold button
+    const ly = 34 + 18 * sc, base = ctx.globalAlpha;
+    [[state.a, A], [state.b, B]].forEach(([name, p]) => {
+      const t = Math.max(0, Math.min(1, (p.z + .1) / .6)), s = t * t * (3 - 2 * t); // smooth crossfade
+      if (s < 1) { ctx.globalAlpha = base * (1 - s); ctx.fillText(name, p.x, p.y + ly); }
+      if (s > 0) { ctx.globalAlpha = base * s; ctx.fillText(name, p.x, p.y - ly + 10); }
+    });
   }
 
   /* ---------- the frame loop ---------- */
@@ -410,7 +453,8 @@
       nextBeat = now + 900 - progress * 540;
     }
 
-    if (!reduced) angle += (.0006 + progress * .0045) * dt;
+    // steady orbit (about one turn in 9 s) that speeds into a spiral as you hold
+    if (!reduced) angle += (.0007 + progress * progress * .0075) * dt;
     if (phase === "idle" && heroFade > 0) drawCouple(now);
 
     ctx.globalCompositeOperation = "lighter";
@@ -524,7 +568,7 @@
     }, 3800);
   }
   function reset() {
-    phase = "idle"; progress = 0; swarm = [];
+    phase = "idle"; progress = 0; swarm = []; trailA.length = 0; trailB.length = 0;
     $("sub").textContent = "Two stars, one sky. Bring them together to open your 2027.";
     $("hint").textContent = "Press and hold together";
     $("holdLabel").textContent = "Hold";
