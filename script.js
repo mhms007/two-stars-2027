@@ -792,6 +792,29 @@
     ["Dec", "We look back, hold hands, and ask for one more year."]
   ];
   let lit = 0;
+  // each promise pops up over the page, then fades away on its own (or on tap)
+  const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const pop = $("pop");
+  let popTimer = 0;
+  function showPromise(idx, text, finale) {
+    $("popMonth").textContent = `${FULL[idx]} · Promise ${idx + 1} of 12`;
+    $("popText").textContent = text;
+    $("popExtra").hidden = !finale;
+    const dur = finale ? 7000 : 4500;
+    pop.style.setProperty("--dur", dur + "ms");
+    pop.classList.add("show");
+    restart($("popCard"), "bump");
+    restart($("popTimer"), "run");
+    clearTimeout(popTimer);
+    popTimer = setTimeout(hidePromise, dur);
+  }
+  function hidePromise() {
+    clearTimeout(popTimer);
+    pop.classList.remove("show");
+  }
+  pop.addEventListener("click", hidePromise);
+  addEventListener("keydown", e => { if (e.key === "Escape" && pop.classList.contains("show")) hidePromise(); });
+
   PROMISES.forEach(([month, text], idx) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "lantern";
@@ -817,12 +840,13 @@
         $("meterLabel").textContent = `${lit} of 12 lit`;
       }
       Sound.bell(mtof(NOTES[idx % 10] + (idx >= 10 ? 12 : 0)), 0, .09);
-      $("promise").textContent = text;
+      let finale = false;
       if (lit === 12 && !b.dataset.done) {
         $$(".lantern").forEach(l => { l.dataset.done = "1"; });
-        $("promise").textContent = `${text} All twelve are lit. Here's to us.`;
+        finale = true;
         for (let j = 0; j < 5; j++) setTimeout(() => launch(null, null, j === 2 ? "heart" : null), j * 260);
       }
+      showPromise(idx, text, finale);
     });
     $("grid").appendChild(b);
   });

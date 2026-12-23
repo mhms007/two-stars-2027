@@ -128,7 +128,6 @@
     <div class="lantern-grid reveal" id="grid"></div>
     <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
     <p class="meter-label" id="meterLabel">0 of 12 lit</p>
-    <p class="promise" id="promise" aria-live="polite">Your first promise is waiting.</p>
   </section>
 
   <!-- ============ chapter four: wishes ============ -->
@@ -189,6 +188,18 @@
   <p>Made with love for <span data-b>Nustha Begum</span>, by <span data-a>Mohammed Soojath</span>.</p>
   <button class="link" id="replay" type="button">Replay from the beginning</button>
 </footer>
+
+<!-- ============ promise popup (one per lantern) ============ -->
+<div class="pop" id="pop" role="status" aria-live="polite">
+  <div class="pop-card" id="popCard">
+    <div class="pop-lantern" aria-hidden="true"></div>
+    <p class="pop-month" id="popMonth"></p>
+    <p class="pop-text" id="popText"></p>
+    <p class="pop-extra" id="popExtra" hidden>All twelve are lit. Here's to us.</p>
+    <span class="pop-timer" aria-hidden="true"><i id="popTimer"></i></span>
+    <p class="pop-close">Tap anywhere to close</p>
+  </div>
+</div>
 
 <!-- ============ the midnight finale ============ -->
 <div class="finale" id="finale" role="dialog" aria-modal="true" aria-label="Midnight" hidden>

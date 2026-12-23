@@ -220,6 +220,27 @@ body.ready .sub{opacity:1}
 .meter{width:min(100%,18rem);height:4px;margin:0 auto;border-radius:4px;background:rgba(244,240,255,.12);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .8s var(--ease)}
 .meter-label{font-size:.82rem;margin-top:.6rem;letter-spacing:.08em}
+.pop{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:1.5rem;cursor:pointer;
+  background:rgba(7,5,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s}
+.pop.show{opacity:1;visibility:visible}
+.pop-card{width:min(100%,24rem);padding:2.4rem 1.6rem 1.3rem;text-align:center;border-radius:1.6rem;
+  background:linear-gradient(165deg,#3a2678,#160e38);border:1px solid rgba(255,210,122,.35);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.75),0 0 70px -10px rgba(255,190,110,.4);
+  transform:translateY(40px) scale(.9);transition:transform .55s var(--ease)}
+.pop.show .pop-card{transform:none}
+.pop-card.bump{animation:bump .5s var(--ease)}
+@keyframes bump{40%{scale:1.04}}
+.pop-lantern{width:3.4rem;height:4.2rem;margin:-4.6rem auto 1rem;border-radius:45% 45% 30% 30%;
+  background:radial-gradient(circle at 50% 75%,#fff6d2,var(--gold) 40%,var(--rose));box-shadow:0 0 50px rgba(255,190,110,.85);
+  animation:sway 3.6s ease-in-out infinite}
+.pop-month{font:600 .74rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.pop-text{font:400 clamp(1.4rem,5.5vw,1.75rem)/1.4 var(--display);color:var(--moon);margin:.7rem 0 1.2rem;text-wrap:balance}
+.pop-extra{font:400 1.1rem var(--display);color:var(--rose);margin:-.4rem 0 1.1rem}
+.pop-timer{display:block;height:3px;border-radius:3px;background:rgba(244,240,255,.12);overflow:hidden}
+.pop-timer i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose));transform-origin:left}
+.pop-timer i.run{animation:shrink var(--dur,4.5s) linear forwards}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.pop-close{font-size:.76rem;margin-top:.8rem;opacity:.65}
 
 /* ---------- wishes ---------- */
 .wish-form{display:flex;gap:.6rem;margin:2.5rem auto 0;max-width:34rem}
