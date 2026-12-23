@@ -4,6 +4,7 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const coarse = matchMedia("(pointer: coarse)").matches; // phones: lighter effects
   const TAU = Math.PI * 2;
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = arr => arr[Math.random() * arr.length | 0];
@@ -30,7 +31,33 @@
      2. Sound: everything is synthesised, no audio files
      ====================================================================== */
   const Sound = (() => {
-    let ac = null, master, dry, verb, padBus, padFilter, noiseBuf = null;
+    let ac = null, master, dry, verb, padBus, padFilter, noiseBuf = null, silentEl = null;
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    // iPhones mute Web Audio when the ring/silent switch is off. Playing a silent
+    // media element (and asking for a "playback" session) lets the music through.
+    function silentLoop() {
+      if (silentEl) return silentEl;
+      const n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVE"); str(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      str(36, "data"); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      silentEl.loop = true; silentEl.setAttribute("playsinline", "");
+      return silentEl;
+    }
+    function unlockIOS(play) {
+      if (!iOS) return;
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+      const el = silentLoop();
+      if (play) { const p = el.play(); if (p && p.catch) p.catch(() => {}); } else el.pause();
+    }
+    // a phone call, lock screen or app switch can leave the context "interrupted"
+    const wake = () => { if (on && ac && ac.state !== "running") { ac.resume(); unlockIOS(true); } };
+    addEventListener("pointerdown", wake, true);
+    addEventListener("touchend", wake, true);
     let on = false, padTimer = 0, twinkleTimer = 0, chordIx = 0;
     const CHORDS = [[48, 55, 64, 67, 71], [45, 52, 60, 64, 71], [41, 53, 57, 60, 64], [43, 50, 57, 62, 67]];
     const SPARKLE = [72, 74, 76, 79, 81, 84, 86, 88];
@@ -144,6 +171,7 @@
       twinkleTimer = setTimeout(twinkle, rand(1800, 4500));
     }
     function set(v) {
+      unlockIOS(v);
       if (!init()) return false;
       on = v;
       if (ac.state !== "running") ac.resume();
@@ -156,7 +184,8 @@
     }
     document.addEventListener("visibilitychange", () => {
       if (!ac) return;
-      if (document.hidden) ac.suspend(); else if (on) ac.resume();
+      if (document.hidden) { ac.suspend(); if (silentEl) silentEl.pause(); }
+      else if (on) { ac.resume(); unlockIOS(true); }
     });
     return { set, bell, boom, crackle, whoosh, heartbeat, get on() { return on; } };
   })();
@@ -209,7 +238,7 @@
   }
 
   const parts = [], rockets = [], rings = [];
-  const MAX = 3200;
+  const MAX = coarse ? 1600 : 3200;
   function spark(o) {
     if (reduced || parts.length >= MAX) return;
     parts.push(Object.assign({ vx: 0, vy: 0, life: 1, decay: .012, size: 2.4, drag: .985, grav: .045, c: PAL.gold, flick: false, crackle: false }, o));
@@ -220,7 +249,7 @@
     if (reduced) return;
     type = type || pick(TYPES); color = color || pick(COLORS);
     const s = Math.max(.6, Math.min(1.3, Math.min(W, H) / 700)) * power;
-    const n = (type === "willow" ? 110 : 90) * Math.min(power, 1.4) | 0;
+    const n = (type === "willow" ? 110 : 90) * Math.min(power, 1.4) * (coarse ? .65 : 1) | 0;
     for (let i = 0; i < n; i++) {
       const a = i / n * TAU + rand(-.05, .05);
       let vx, vy, c = color, o = {};
@@ -302,7 +331,7 @@
   }
   function aim(points) {
     for (let i = points.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [points[i], points[j]] = [points[j], points[i]]; }
-    points = points.slice(0, 1200);
+    points = points.slice(0, coarse ? 750 : 1200);
     while (swarm.length < points.length)
       swarm.push({ x: W / 2, y: centerY(), vx: rand(-14, 14), vy: rand(-14, 14), c: pick(COLORS) });
     swarm.length = points.length;
@@ -446,7 +475,7 @@
   }
 
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2);
     W = innerWidth; H = innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -507,6 +536,10 @@
     btn.setPointerCapture(e.pointerId); start();
   });
   ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(t => btn.addEventListener(t, stop));
+  // replay on release (a click never fires on touch because of the touchstart guard below)
+  btn.addEventListener("pointerup", () => { if (phase === "year" && pressedPhase !== "idle") reset(); });
+  // stop phones from treating a long press as text selection, a callout menu or a scroll
+  btn.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   btn.addEventListener("contextmenu", e => e.preventDefault());
   btn.addEventListener("keydown", e => {
     if (e.key !== " " && e.key !== "Enter") return;
@@ -515,7 +548,6 @@
     if (phase === "idle") start();
   });
   btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); stop(); if (phase === "year" && pressedPhase !== "idle") reset(); } });
-  btn.addEventListener("click", e => { if (e.detail && phase === "year" && pressedPhase !== "idle") reset(); });
 
   $("hero").addEventListener("pointerdown", e => {
     if (e.target.closest("button, a") || phase === "idle") return;
@@ -947,14 +979,24 @@
     applyNames();
   }));
   $("inMsg").addEventListener("input", () => { $("msgCount").textContent = `${$("inMsg").value.length} / 420`; });
+  // in-app browsers (WhatsApp, Instagram…) often block the clipboard API
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    return ok;
+  }
   $("copyBtn").addEventListener("click", async () => {
     $("form").requestSubmit();
-    try {
-      await navigator.clipboard.writeText(location.href);
-      $("status").textContent = location.protocol === "file:"
-        ? "Link copied. It only opens on this device until you put the files online."
-        : "Link copied. Send it to someone you love.";
-    } catch (_) { $("status").textContent = "Copy this link from the address bar."; }
+    const url = location.href;
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { ok = legacyCopy(url); }
+    $("status").textContent = ok ? "Link copied. Send it to someone you love." : `Press and hold to copy: ${url}`;
   });
   if (navigator.share) {
     $("shareBtn").hidden = false;
