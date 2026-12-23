@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Stars, One Sky | Happy New Year 2027</title>
+<meta name="description" content="A little universe made for two. Bring the stars together to open 2027.">
+<meta name="theme-color" content="#0b0820">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two Stars, One Sky · 2027">
+<meta property="og:description" content="A little universe made for two. Bring the stars together to open 2027.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b0820'/><circle cx='12' cy='16' r='6' fill='%23ff6f91'/><circle cx='20' cy='16' r='6' fill='%2363e6d8' fill-opacity='.85'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<!-- ============ intro: the sealed envelope ============ -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introName">
+  <div class="envelope" id="envelope">
+    <div class="env-back"></div>
+    <div class="env-card"><small>Happy New Year</small><b>2027</b></div>
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+    <button class="seal" id="seal" type="button" aria-label="Break the seal and open with music"><span id="sealText">M&amp;N</span></button>
+  </div>
+  <p class="intro-kicker">A little universe, made for</p>
+  <p class="intro-name" id="introName"><span data-b>Nustha Begum</span></p>
+  <div class="intro-actions">
+    <button class="btn" id="openSound" type="button">Open with music</button>
+    <button class="btn ghost" id="openQuiet" type="button">Open quietly</button>
+  </div>
+  <p class="intro-tip">Best with headphones, and the sound on</p>
+</div>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#hero">Two Stars <b>·</b> 2027</a>
+  <button class="sound" id="soundBtn" type="button" aria-pressed="false">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="soundLabel">Music off</span>
+  </button>
+</header>
+
+<nav class="dots" id="dots" aria-label="Chapters">
+  <a href="#hero" data-label="Our sky" aria-label="Our sky"></a>
+  <a href="#letter" data-label="The letter" aria-label="The letter"></a>
+  <a href="#stars" data-label="Constellation" aria-label="Constellation"></a>
+  <a href="#lanterns" data-label="Promises" aria-label="Promises"></a>
+  <a href="#wishes" data-label="Wishes" aria-label="Wishes"></a>
+  <a href="#count" data-label="Midnight" aria-label="Midnight"></a>
+  <a href="#make" data-label="Make it yours" aria-label="Make it yours"></a>
+</nav>
+
+<main id="main">
+  <!-- ============ hero ============ -->
+  <section class="hero" id="hero">
+    <header class="hero-top">
+      <p class="kicker">New Year's Eve · 2026 to 2027</p>
+      <h1 id="headline"><span data-a data-split>Mohammed Soojath</span> <i class="amp">&amp;</i> <span data-b data-split>Nustha Begum</span></h1>
+      <p id="sub" class="sub">Two stars, one sky. Bring them together to open your 2027.</p>
+    </header>
+
+    <div class="stage" id="stage" aria-hidden="true"></div>
+
+    <div class="hold-wrap">
+      <button class="hold" id="holdBtn" type="button">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="46"/>
+          <circle class="fill" id="ring" cx="50" cy="50" r="46"/>
+        </svg>
+        <span id="holdLabel">Hold</span>
+      </button>
+      <p class="hint" id="hint" aria-live="polite">Press and hold together</p>
+    </div>
+
+    <a class="down" href="#letter"><span>Read our letter</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <!-- ============ chapter one: the letter ============ -->
+  <section class="letter-sec" id="letter">
+    <article class="paper reveal" id="paper">
+      <p class="kicker dark">Chapter one</p>
+      <h2>A letter for the year ahead</h2>
+      <p class="salute">My dearest <span data-b>Nustha Begum</span>,</p>
+      <p id="message" class="message"></p>
+      <p class="sign">Yours in every year,<br><span data-a>Mohammed Soojath</span></p>
+      <div class="wax" aria-hidden="true"><span id="waxText">M</span></div>
+      <p class="skip" id="skip">Tap the letter to show it all</p>
+    </article>
+  </section>
+
+  <!-- ============ chapter two: constellation ============ -->
+  <section class="constellation" id="stars">
+    <div class="reveal">
+      <p class="kicker">Chapter two</p>
+      <h2>Draw our constellation</h2>
+      <p class="lede">Ten stars for ten things you bring into my life. Start at the star that's breathing and join them in order.</p>
+    </div>
+    <div class="sky-map reveal" id="skyMap">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="hg" cx="50%" cy="48%" r="58%">
+            <stop offset="0" stop-color="#ff6f91" stop-opacity=".95"/>
+            <stop offset=".6" stop-color="#b79cff" stop-opacity=".4"/>
+            <stop offset="1" stop-color="#63e6d8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <polygon id="heartFill"/>
+        <g id="links"></g>
+      </svg>
+    </div>
+    <p class="promise" id="cHint" aria-live="polite">Begin with the star that's breathing.</p>
+    <button class="btn ghost small" id="cReset" type="button" hidden>Draw it again</button>
+  </section>
+
+  <!-- ============ chapter three: lanterns ============ -->
+  <section class="lanterns" id="lanterns">
+    <div class="reveal">
+      <p class="kicker">Chapter three</p>
+      <h2>Twelve months, twelve promises</h2>
+      <p class="lede">Tap a lantern to light it and let it rise.</p>
+    </div>
+    <div class="lantern-grid reveal" id="grid"></div>
+    <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+    <p class="meter-label" id="meterLabel">0 of 12 lit</p>
+    <p class="promise" id="promise" aria-live="polite">Your first promise is waiting.</p>
+  </section>
+
+  <!-- ============ chapter four: wishes ============ -->
+  <section class="wishes" id="wishes">
+    <div class="reveal">
+      <p class="kicker">Chapter four</p>
+      <h2>Send a wish to our sky</h2>
+      <p class="lede">Write one wish for 2027. It becomes a star and waits here, on this device, for the next time you visit.</p>
+    </div>
+    <form class="wish-form reveal" id="wishForm">
+      <label class="sr" for="wishIn">Your wish</label>
+      <input id="wishIn" maxlength="90" placeholder="I wish that we…" autocomplete="off">
+      <button class="btn" type="submit">Send it up</button>
+    </form>
+    <div class="jar reveal" id="jar"><p class="jar-note" id="wishCount"></p></div>
+    <p class="promise small" id="wishRead" aria-live="polite">Tap a star to read its wish.</p>
+    <button class="link" id="clearWishes" type="button" hidden>Clear our wishes</button>
+  </section>
+
+  <!-- ============ chapter five: countdown ============ -->
+  <section class="count" id="count">
+    <div class="reveal">
+      <p class="kicker">Chapter five</p>
+      <h2 id="countTitle">Until our midnight</h2>
+      <p class="lede" id="countSub">Keep this page open. When the clock reaches zero, it celebrates with you.</p>
+    </div>
+    <div class="orbits reveal" role="timer">
+      <div class="orb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="45"/><circle class="f" id="df" cx="50" cy="50" r="45"/></svg><b id="d">00</b><span>days</span></div>
+      <div class="orb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="45"/><circle class="f" id="hf" cx="50" cy="50" r="45"/></svg><b id="h">00</b><span>hours</span></div>
+      <div class="orb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="45"/><circle class="f" id="mf" cx="50" cy="50" r="45"/></svg><b id="m">00</b><span>minutes</span></div>
+      <div class="orb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="45"/><circle class="f" id="sf" cx="50" cy="50" r="45"/></svg><b id="s">00</b><span>seconds</span></div>
+    </div>
+    <button class="btn ghost" id="previewBtn" type="button">Preview the midnight moment</button>
+  </section>
+
+  <!-- ============ epilogue: make it yours ============ -->
+  <section class="make" id="make">
+    <div class="reveal">
+      <p class="kicker">Epilogue</p>
+      <h2>Make it yours</h2>
+      <p class="lede">Write your names and words, then send the link. Everything travels inside the link itself.</p>
+    </div>
+    <form id="form" class="panel reveal">
+      <label>From <input id="inA" maxlength="18" autocomplete="off"></label>
+      <label>To <input id="inB" maxlength="18" autocomplete="off"></label>
+      <label class="wide">Your message <textarea id="inMsg" rows="5" maxlength="420"></textarea><small class="counter" id="msgCount">0 / 420</small></label>
+      <div class="wide actions">
+        <button class="btn" type="submit">Update the wish</button>
+        <button class="btn ghost" type="button" id="copyBtn">Copy link</button>
+        <button class="btn ghost" type="button" id="shareBtn" hidden>Share</button>
+      </div>
+      <p class="wide status" id="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <p>Made with love for <span data-b>Nustha Begum</span>, by <span data-a>Mohammed Soojath</span>.</p>
+  <button class="link" id="replay" type="button">Replay from the beginning</button>
+</footer>
+
+<!-- ============ the midnight finale ============ -->
+<div class="finale" id="finale" role="dialog" aria-modal="true" aria-label="Midnight" hidden>
+  <p class="finale-num" id="finaleNum" aria-live="assertive"></p>
+  <div class="finale-msg">
+    <small>Happy New Year</small>
+    <b>2027</b>
+    <p class="finale-names"><span data-a>Mohammed Soojath</span> <i>&amp;</i> <span data-b>Nustha Begum</span></p>
+    <p class="finale-line">Here's to every midnight after this one.</p>
+  </div>
+  <button class="btn ghost small" id="finaleClose" type="button">Back to our sky</button>
+</div>
+
+<noscript><p class="noscript">This little universe needs JavaScript to shine.</p></noscript>
+<script src="script.js"></script>
+</body>
+</html>
